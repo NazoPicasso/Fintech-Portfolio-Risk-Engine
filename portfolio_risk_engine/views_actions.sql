@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Fintech Portfolio Risk Engine : decision-support views
 --   flags -> limits -> stress tests -> attribution -> diversifier ideas
---   -> rebalancing -> risk-parity benchmark -> data quality -> executive summary
+--   -> rebalancing -> Risk-parity benchmark -> data quality -> executive summary
 -- =====================================================================
 DROP VIEW IF EXISTS v_executive_summary;
 DROP VIEW IF EXISTS v_risk_trend;
