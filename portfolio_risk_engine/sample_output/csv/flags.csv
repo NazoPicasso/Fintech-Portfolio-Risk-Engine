@@ -1,0 +1,21 @@
+portfolio,severity,flag,detail
+Balanced Core,MEDIUM,Correlation regime shift,BTC: 60d correlation to the benchmark is up to 0.27 above its full-window level
+Growth Tilt,LOW,Thin cash buffer,Cash is 3.0% (floor 4.0%)
+Growth Tilt,MEDIUM,Correlation regime shift,BTC: 60d correlation to the benchmark is up to 0.27 above its full-window level
+Growth Tilt,MEDIUM,Missing asset class,Bond has a 5.0% target but 0% held
+Growth Tilt,MEDIUM,Sector concentration,Technology is 64.0% of the portfolio (cap 50.0%)
+Crypto Heavy,HIGH,Crypto overweight,Crypto is 75.2% (cap 20.0%)
+Crypto Heavy,HIGH,Single-asset concentration,BTC is 35.1% of the portfolio
+Crypto Heavy,MEDIUM,Correlation regime shift,"BTC, ETH, SOL: 60d correlation to the benchmark is up to 0.34 above its full-window level"
+Crypto Heavy,MEDIUM,Low effective diversification,Effective number of holdings is 3.95 (min 4.5)
+Crypto Heavy,MEDIUM,Missing asset class,Bond has a 5.0% target but 0% held
+Crypto Heavy,MEDIUM,Missing asset class,Commodity has a 5.0% target but 0% held
+Crypto Heavy,MEDIUM,Risk concentration,BTC drives 41.7% of portfolio variance on only 35.1% of capital
+Tech Concentrated,HIGH,Single-asset concentration,NVDA is 35.0% of the portfolio
+Tech Concentrated,LOW,Thin cash buffer,Cash is 2.0% (floor 4.0%)
+Tech Concentrated,MEDIUM,Low effective diversification,Effective number of holdings is 3.75 (min 4.5)
+Tech Concentrated,MEDIUM,Missing asset class,Bond has a 10.0% target but 0% held
+Tech Concentrated,MEDIUM,Missing asset class,Commodity has a 5.0% target but 0% held
+Tech Concentrated,MEDIUM,Missing asset class,Crypto has a 10.0% target but 0% held
+Tech Concentrated,MEDIUM,Risk concentration,NVDA drives 52.0% of portfolio variance on only 35.0% of capital
+Tech Concentrated,MEDIUM,Sector concentration,Technology is 85.0% of the portfolio (cap 50.0%)

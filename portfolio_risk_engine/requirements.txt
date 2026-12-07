@@ -1,0 +1,5 @@
+# Core engine (SQL views + CLI) needs only the Python standard library (sqlite3 >= 3.35).
+# These are needed for the extras:
+numpy>=1.24        # data generation, Monte Carlo, tests
+scipy>=1.10        # minimum-variance optimiser
+matplotlib>=3.7    # charts in export_report.py

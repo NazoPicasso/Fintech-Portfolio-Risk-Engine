@@ -1,0 +1,148 @@
+"""
+Generates seed_data.sql: 12 assets (stocks, bonds, gold, crypto, cash, a benchmark index),
+~2 years of SYNTHETIC daily prices from a factor model (fixed seed => reproducible),
+5 portfolio configurations, an initial-buy transaction ledger, targets and risk limits.
+
+Tickers are real-looking but prices are simulated, including a market-stress episode in
+which crypto's correlation to equities jumps (so the rolling-correlation and alert
+features have something to find). Replace the `prices` rows with real market data to use
+the engine on live holdings.
+"""
+import numpy as np
+from datetime import date
+
+SEED = 42
+N_DAYS = 505                       # 505 prices -> 504 daily returns (2 trading years)
+LOOKBACK = 252
+END_DATE = date(2026, 12, 4)       # last business day before "today"
+PORTFOLIO_VALUE = 100_000
+STRESS_START, STRESS_LEN = -36, 15 # stress episode: returns[-36:-21]
+
+# ticker, name, class, sector, start px, daily drift, b_mkt, b_tech, b_crypto, b_rate, idio vol, benchmark?
+ASSETS = [
+    ("AAPL", "Apple Inc.",        "Stock",     "Technology",     190.0, 0.0004, 1.00, 0.50, 0.00,  0.00, 0.0080, 0),
+    ("MSFT", "Microsoft Corp.",   "Stock",     "Technology",     410.0, 0.0005, 1.00, 0.60, 0.00,  0.00, 0.0070, 0),
+    ("NVDA", "NVIDIA Corp.",      "Stock",     "Technology",     120.0, 0.0010, 1.30, 1.40, 0.00,  0.00, 0.0140, 0),
+    ("JPM",  "JPMorgan Chase",    "Stock",     "Financials",     200.0, 0.0003, 1.00, 0.00, 0.00,  0.00, 0.0090, 0),
+    ("JNJ",  "Johnson & Johnson", "Stock",     "Healthcare",     155.0, 0.0002, 0.40, 0.00, 0.00,  0.00, 0.0080, 0),
+    ("XOM",  "Exxon Mobil",       "Stock",     "Energy",         110.0, 0.0002, 0.60, 0.00, 0.00,  0.00, 0.0120, 0),
+    ("AGG",  "US Aggregate Bond ETF", "Bond",  "Fixed Income",   100.0, 0.00015,-0.08, 0.00, 0.00,  1.00, 0.0015, 0),
+    ("GLD",  "Gold ETF",          "Commodity", "Precious Metals",185.0, 0.0003, 0.10, 0.00, 0.00, -0.50, 0.0090, 0),
+    ("BTC",  "Bitcoin",           "Crypto",    "Digital Assets", 60000.0, 0.0009, 1.50, 0.00, 1.00, 0.00, 0.0120, 0),
+    ("ETH",  "Ethereum",          "Crypto",    "Digital Assets", 3000.0,  0.0008, 1.70, 0.00, 1.15, 0.00, 0.0150, 0),
+    ("SOL",  "Solana",            "Crypto",    "Digital Assets", 150.0,   0.0008, 2.00, 0.00, 1.30, 0.00, 0.0200, 0),
+    ("SPY",  "S&P 500 Index (benchmark)", "Stock", "Index",      450.0, 0.0004, 1.00, 0.40, 0.00,  0.00, 0.0025, 1),
+]
+CASH = ("USD", "US Dollar Cash", "Cash", "Cash")
+
+# name, description, {ticker: weight}, {class: target}, (max_vol, max_score, max_var95, max_drawdown)
+PORTFOLIOS = [
+    ("Conservative Income", "Capital preservation: cash + bonds + gold, defensive stocks, token crypto",
+     {"USD": .25, "AGG": .25, "GLD": .05, "JNJ": .15, "JPM": .08, "XOM": .07, "MSFT": .07, "AAPL": .05, "BTC": .03},
+     {"Cash": .25, "Bond": .25, "Commodity": .05, "Stock": .42, "Crypto": .03},
+     (0.08, 20, 0.009, 0.09)),
+    ("Balanced Core", "Diversified across asset classes and sectors with a modest crypto sleeve",
+     {"USD": .10, "AGG": .12, "GLD": .05, "AAPL": .12, "MSFT": .12, "JPM": .11, "JNJ": .11, "XOM": .08, "NVDA": .08, "BTC": .08, "ETH": .03},
+     {"Cash": .10, "Bond": .12, "Commodity": .05, "Stock": .62, "Crypto": .11},
+     (0.15, 35, 0.018, 0.15)),
+    ("Growth Tilt", "Equity-led growth with a tech overweight and a crypto sleeve; no bonds",
+     {"USD": .03, "AAPL": .20, "MSFT": .20, "NVDA": .24, "JPM": .10, "JNJ": .08, "BTC": .10, "ETH": .04, "SOL": .01},
+     {"Cash": .05, "Bond": .05, "Stock": .70, "Crypto": .20},
+     (0.22, 45, 0.025, 0.20)),
+    ("Crypto Heavy", "High-conviction digital-asset book with a small equity sleeve",
+     {"USD": .05, "BTC": .35, "ETH": .25, "SOL": .15, "MSFT": .10, "NVDA": .10},
+     {"Cash": .10, "Bond": .05, "Commodity": .05, "Stock": .25, "Crypto": .55},
+     (0.40, 55, 0.045, 0.35)),
+    ("Tech Concentrated", "Three mega-cap tech names dominate; no crypto, bonds or gold, almost no cash",
+     {"USD": .02, "NVDA": .35, "MSFT": .25, "AAPL": .25, "JPM": .08, "JNJ": .05},
+     {"Cash": .05, "Bond": .10, "Commodity": .05, "Stock": .70, "Crypto": .10},
+     (0.20, 35, 0.022, 0.18)),
+]
+
+def business_days(end, n):
+    days, d = [], end
+    while len(days) < n:
+        if d.weekday() < 5:
+            days.append(d)
+        d = date.fromordinal(d.toordinal() - 1)
+    return days[::-1]
+
+def q(s):  # SQL string literal
+    return "'" + s.replace("'", "''") + "'"
+
+def main():
+    rng = np.random.default_rng(SEED)
+    dates = business_days(END_DATE, N_DAYS)
+    n_ret = N_DAYS - 1
+
+    mask = np.zeros(n_ret)
+    mask[n_ret + STRESS_START: n_ret + STRESS_START + STRESS_LEN] = 1.0
+
+    f_mkt  = rng.normal(0, 0.0085, n_ret)
+    f_tech = rng.normal(0, 0.0070, n_ret)
+    f_cry  = rng.normal(0, 0.0320, n_ret)
+    f_rate = rng.normal(0, 0.0030, n_ret)
+    # stress episode: market falls and gets more volatile, crypto loads much harder on it
+    f_mkt_eff = f_mkt * (1 + 0.5 * mask) - 0.009 * mask
+
+    out = ["-- Auto-generated by generate_data.py (synthetic data, seed=%d)" % SEED,
+           "BEGIN TRANSACTION;"]
+
+    asset_id, last_px, buy_px = {}, {}, {}
+    rows = []
+    for i, a in enumerate(ASSETS, start=1):
+        asset_id[a[0]] = i
+        rows.append(f"({i}, {q(a[0])}, {q(a[1])}, {q(a[2])}, {q(a[3])}, {a[11]})")
+    cash_id = len(ASSETS) + 1
+    asset_id[CASH[0]] = cash_id
+    rows.append(f"({cash_id}, {q(CASH[0])}, {q(CASH[1])}, {q(CASH[2])}, {q(CASH[3])}, 0)")
+    out.append("INSERT INTO assets (asset_id, ticker, name, asset_class, sector, is_benchmark) VALUES\n " + ",\n ".join(rows) + ";")
+
+    buy_idx = N_DAYS - 1 - LOOKBACK
+    price_rows = []
+    for a in ASSETS:
+        tkr, _, cls, _, p0, drift, bm, bt, bc, br, idio, _ = a
+        is_crypto = cls == "Crypto"
+        beta_m = bm * (1 + 1.5 * mask) if is_crypto else bm * np.ones(n_ret)
+        idio_v = idio * (1 - 0.4 * mask) if is_crypto else idio * np.ones(n_ret)
+        r = drift + beta_m * f_mkt_eff + bt * f_tech + bc * f_cry + br * f_rate + rng.normal(0, 1, n_ret) * idio_v
+        px = p0 * np.exp(np.concatenate([[0], np.cumsum(r)]))
+        last_px[tkr], buy_px[tkr] = round(float(px[-1]), 4), round(float(px[buy_idx]), 4)
+        for d, p in zip(dates, px):
+            price_rows.append(f"({asset_id[tkr]}, '{d.isoformat()}', {round(float(p), 4)})")
+    for d in dates:
+        price_rows.append(f"({cash_id}, '{d.isoformat()}', 1.0)")
+    last_px["USD"], buy_px["USD"] = 1.0, 1.0
+    out.append("INSERT INTO prices (asset_id, price_date, close) VALUES\n " + ",\n ".join(price_rows) + ";")
+
+    buy_date = dates[buy_idx].isoformat()
+    for pid, (name, desc, weights, targets, lim) in enumerate(PORTFOLIOS, start=1):
+        assert abs(sum(weights.values()) - 1) < 1e-9, name
+        assert abs(sum(targets.values()) - 1) < 1e-9, name
+        out.append(f"INSERT INTO portfolios (portfolio_id, name, description) VALUES ({pid}, {q(name)}, {q(desc)});")
+        t = [f"({pid}, {q(c)}, {w})" for c, w in targets.items()]
+        out.append("INSERT INTO target_allocations (portfolio_id, asset_class, target_weight) VALUES\n " + ",\n ".join(t) + ";")
+        out.append(f"INSERT INTO portfolio_limits (portfolio_id, max_vol, max_risk_score, max_var95, max_drawdown) "
+                   f"VALUES ({pid}, {lim[0]}, {lim[1]}, {lim[2]}, {lim[3]});")
+        tx = []
+        for tkr, w in weights.items():
+            px_now = last_px[tkr]
+            qty = w * PORTFOLIO_VALUE / px_now          # sized so *today's* weights equal the plan
+            if tkr == "USD":
+                qty = round(qty, 2)
+            elif px_now > 1000:
+                qty = round(qty, 4)
+            elif tkr in ("BTC", "ETH", "SOL"):
+                qty = round(qty, 3)
+            else:
+                qty = float(round(qty))                 # whole shares
+            tx.append(f"({pid}, {asset_id[tkr]}, '{buy_date}', 'BUY', {qty}, {buy_px[tkr]}, 'Initial allocation')")
+        out.append("INSERT INTO transactions (portfolio_id, asset_id, trade_date, side, quantity, price, note) VALUES\n " + ",\n ".join(tx) + ";")
+
+    out.append("COMMIT;")
+    with open("seed_data.sql", "w") as f:
+        f.write("\n".join(out) + "\n")
+    print(f"seed_data.sql written: {len(price_rows)} prices, {len(PORTFOLIOS)} portfolios, buy date {buy_date}")
+
+if __name__ == "__main__":
+    main()

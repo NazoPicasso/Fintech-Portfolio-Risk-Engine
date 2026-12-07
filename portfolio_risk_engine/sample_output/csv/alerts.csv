@@ -1,0 +1,2 @@
+portfolio,alert_id,as_of_date,portfolio_id,alert_type,severity,message
+Crypto Heavy,1,2026-06-05,4,EXTREME_RISK,HIGH,Risk score 75.0 is above the extreme threshold of 60.0

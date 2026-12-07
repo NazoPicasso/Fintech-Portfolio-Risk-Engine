@@ -1,0 +1,28 @@
+portfolio,ticker,action,trade_amount,trade_units,price,note
+Growth Tilt,USD,BUY,2007.6999936890006,2007.6999936890006,1.0,pro-rata across existing holdings
+Growth Tilt,BTC,BUY,3354.741321026913,0.039055322593764305,85897.1607,pro-rata across existing holdings
+Growth Tilt,ETH,BUY,1342.1057174114064,0.5948890632194511,2256.0605,pro-rata across existing holdings
+Growth Tilt,SOL,BUY,335.5271625376845,3.3898275271890097,98.9806,pro-rata across existing holdings
+Growth Tilt,AAPL,SELL,-2942.9875987539012,-15.544460348010936,189.3271,pro-rata across existing holdings
+Growth Tilt,MSFT,SELL,-2947.6393371713843,-6.012479945928758,490.2535,pro-rata across existing holdings
+Growth Tilt,NVDA,SELL,-3515.844091123277,-24.783149045413662,141.8643,pro-rata across existing holdings
+Growth Tilt,JPM,SELL,-1467.48967837257,-7.918876026345194,185.3154,pro-rata across existing holdings
+Growth Tilt,JNJ,SELL,-1173.813482932869,-7.185646764646565,163.3553,pro-rata across existing holdings
+Growth Tilt,AGG,BUY,5007.699993689001,56.53894956000172,88.5708,new position: lowest correlation to the portfolio in this class
+Crypto Heavy,USD,BUY,4973.87622309,4973.87622309,1.0,pro-rata across existing holdings
+Crypto Heavy,BTC,SELL,-9402.30438920424,-0.10946001372550887,85897.1607,pro-rata across existing holdings
+Crypto Heavy,ETH,SELL,-6715.3606190240325,-2.9765871168011815,2256.0605,pro-rata across existing holdings
+Crypto Heavy,SOL,SELL,-4029.2069956767095,-40.70703749701163,98.9806,pro-rata across existing holdings
+Crypto Heavy,MSFT,BUY,2583.0380687674387,5.2687804753406935,490.2535,pro-rata across existing holdings
+Crypto Heavy,NVDA,BUY,2616.0814889575613,18.44073166369243,141.8643,pro-rata across existing holdings
+Crypto Heavy,AGG,BUY,4986.9381115450005,56.30453954965971,88.5708,new position: lowest correlation to the portfolio in this class
+Crypto Heavy,GLD,BUY,4986.9381115450005,14.614714511460402,341.2272,new position: lowest correlation to the portfolio in this class
+Tech Concentrated,USD,BUY,3003.3582149999997,3003.3582149999997,1.0,pro-rata across existing holdings
+Tech Concentrated,AAPL,SELL,-7140.580856755177,-37.71557720344936,189.3271,pro-rata across existing holdings
+Tech Concentrated,MSFT,SELL,-7143.938486015712,-14.571927555878158,490.2535,pro-rata across existing holdings
+Tech Concentrated,NVDA,SELL,-10011.909150671476,-70.57384522160598,141.8643,pro-rata across existing holdings
+Tech Concentrated,JPM,SELL,-2276.8100216256685,-12.286134998093349,185.3154,pro-rata across existing holdings
+Tech Concentrated,JNJ,SELL,-1446.9107749319812,-8.857446161416135,163.3553,pro-rata across existing holdings
+Tech Concentrated,AGG,BUY,10006.71643,112.97985826028443,88.5708,new position: lowest correlation to the portfolio in this class
+Tech Concentrated,GLD,BUY,5003.358215,14.662835245842068,341.2272,new position: lowest correlation to the portfolio in this class
+Tech Concentrated,BTC,BUY,10006.71643,0.11649647495275127,85897.1607,new position: lowest correlation to the portfolio in this class

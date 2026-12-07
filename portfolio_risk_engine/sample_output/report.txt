@@ -1,0 +1,309 @@
+PORTFOLIO RISK ENGINE | prices as of 2026-12-04 | 252-day lookback
+
+=== 1. EXECUTIVE SUMMARY - what needs attention? ===
+portfolio            value    score  band      high_flags  flags  breaches  warns  rebalance  worst_scenario  worst_pnl
+-------------------  -------  -----  --------  ----------  -----  --------  -----  ---------  --------------  ---------
+Crypto Heavy         99,739   74.2   EXTREME   2           7      4         0      YES        Crypto winter   -53.6%   
+Tech Concentrated    100,067  41.7   HIGH      1           8      1         3      YES        Equity crash    -29.4%   
+Growth Tilt          100,154  39.8   MODERATE  0           4      0         4      YES        Equity crash    -32.1%   
+Balanced Core        99,593   24.6   MODERATE  0           1      0         2      NO         Equity crash    -23.4%   
+Conservative Income  99,863   13.0   LOW       0           0      0         1      NO         Equity crash    -13.0%   
+
+=== 2. RISK EXPOSURE SCORE (0-100) AND ITS COMPONENTS ===
+score = 40% volatility + 25% concentration + 15% correlation + 20% tail risk (weights in risk_config)
+portfolio            vol_score  conc_score  corr_score  tail_score  risk_score  band    
+-------------------  ---------  ----------  ----------  ----------  ----------  --------
+Crypto Heavy         100.0      24.0        54.6        100.0       74.2        EXTREME 
+Tech Concentrated    46.6       26.2        47.1        47.0        41.7        HIGH    
+Growth Tilt          48.4       17.1        36.6        53.4        39.8        MODERATE
+Balanced Core        31.7       10.0        15.7        35.5        24.6        MODERATE
+Conservative Income  14.4       14.3        2.5         16.2        13.0        LOW     
+
+=== 3. PERFORMANCE AND TAIL RISK (current holdings over the lookback window) ===
+var95/cvar95 = 1-day historical simulation; param_var95 = normal-distribution VaR for comparison
+portfolio            return  vol    sharpe  sortino  max_dd  cur_dd  var95  cvar95  param_var95  beta
+-------------------  ------  -----  ------  -------  ------  ------  -----  ------  -----------  ----
+Crypto Heavy         +3.3%   51.5%  -0.01   -0.02    -44.3%  -40.6%  5.42%  7.30%   5.33%        1.34
+Tech Concentrated    +12.5%  18.7%  0.46    0.68     -17.5%  -10.2%  2.01%  2.35%   1.93%        0.99
+Growth Tilt          +10.3%  19.4%  0.32    0.46     -16.7%  -14.5%  2.10%  2.67%   2.01%        1.00
+Balanced Core        +0.8%   12.7%  -0.25   -0.34    -13.7%  -13.1%  1.27%  1.78%   1.31%        0.65
+Conservative Income  -3.5%   5.8%   -1.24   -1.68    -7.7%   -7.5%   0.65%  0.81%   0.60%        0.30
+
+=== 4. ALLOCATION VS TARGET ===
+portfolio            class      actual  target  drift    
+-------------------  ---------  ------  ------  ---------
+Conservative Income  Cash       25.0%   25.0%   +0.0 pts 
+Conservative Income  Bond       25.0%   25.0%   +0.0 pts 
+Conservative Income  Stock      41.8%   42.0%   -0.2 pts 
+Conservative Income  Commodity  5.1%    5.0%    +0.1 pts 
+Conservative Income  Crypto     3.0%    3.0%    +0.0 pts 
+Balanced Core        Cash       10.0%   10.0%   +0.0 pts 
+Balanced Core        Bond       12.0%   12.0%   +0.0 pts 
+Balanced Core        Stock      61.8%   62.0%   -0.2 pts 
+Balanced Core        Commodity  5.1%    5.0%    +0.1 pts 
+Balanced Core        Crypto     11.0%   11.0%   +0.0 pts 
+Growth Tilt          Cash       3.0%    5.0%    -2.0 pts 
+Growth Tilt          Bond       0.0%    5.0%    -5.0 pts 
+Growth Tilt          Stock      82.0%   70.0%   +12.0 pts
+Growth Tilt          Crypto     15.0%   20.0%   -5.0 pts 
+Crypto Heavy         Cash       5.0%    10.0%   -5.0 pts 
+Crypto Heavy         Bond       0.0%    5.0%    -5.0 pts 
+Crypto Heavy         Stock      19.8%   25.0%   -5.2 pts 
+Crypto Heavy         Commodity  0.0%    5.0%    -5.0 pts 
+Crypto Heavy         Crypto     75.2%   55.0%   +20.2 pts
+Tech Concentrated    Cash       2.0%    5.0%    -3.0 pts 
+Tech Concentrated    Bond       0.0%    10.0%   -10.0 pts
+Tech Concentrated    Stock      98.0%   70.0%   +28.0 pts
+Tech Concentrated    Commodity  0.0%    5.0%    -5.0 pts 
+Tech Concentrated    Crypto     0.0%    10.0%   -10.0 pts
+
+=== 5. TOP RISK CONTRIBUTORS (share of variance vs share of capital) ===
+portfolio            ticker  weight  risk_share
+-------------------  ------  ------  ----------
+Conservative Income  JNJ     15.0%   20.6%     
+Conservative Income  BTC     3.0%    18.7%     
+Balanced Core        BTC     8.0%    29.8%     
+Balanced Core        AAPL    12.0%   13.8%     
+Growth Tilt          NVDA    23.9%   27.5%     
+Growth Tilt          BTC     10.0%   22.2%     
+Crypto Heavy         BTC     35.1%   41.7%     
+Crypto Heavy         ETH     25.1%   33.5%     
+Tech Concentrated    NVDA    35.0%   52.0%     
+Tech Concentrated    AAPL    25.0%   22.6%     
+
+=== 6a. CROSS-ASSET CORRELATION BY CLASS PAIR (full window) ===
+class_pair          avg_corr
+------------------  --------
+Crypto / Crypto     0.88    
+Stock / Stock       0.32    
+Stock / Crypto      0.2     
+Stock / Commodity   0.13    
+Commodity / Crypto  0.05    
+Bond / Crypto       -0.09   
+Stock / Bond        -0.12   
+Bond / Commodity    -0.12   
+
+=== 6b. CORRELATION REGIME: 60-day vs full-window correlation to the benchmark ===
+Diversification that disappears when it is needed most shows up here.
+ticker  class      corr_60d  corr_full  delta
+------  ---------  --------  ---------  -----
+SOL     Crypto     0.66      0.32       +0.34
+BTC     Crypto     0.59      0.32       +0.27
+ETH     Crypto     0.60      0.34       +0.27
+GLD     Commodity  0.34      0.17       +0.17
+JPM     Stock      0.75      0.59       +0.16
+AAPL    Stock      0.84      0.70       +0.14
+
+=== 7. DIVERSIFICATION GAPS ===
+portfolio          severity  flag                           detail                                                                                   
+-----------------  --------  -----------------------------  -----------------------------------------------------------------------------------------
+Balanced Core      MEDIUM    Correlation regime shift       BTC: 60d correlation to the benchmark is up to 0.27 above its full-window level          
+Growth Tilt        MEDIUM    Correlation regime shift       BTC: 60d correlation to the benchmark is up to 0.27 above its full-window level          
+Growth Tilt        MEDIUM    Missing asset class            Bond has a 5.0% target but 0% held                                                       
+Growth Tilt        MEDIUM    Sector concentration           Technology is 64.0% of the portfolio (cap 50.0%)                                         
+Growth Tilt        LOW       Thin cash buffer               Cash is 3.0% (floor 4.0%)                                                                
+Crypto Heavy       HIGH      Crypto overweight              Crypto is 75.2% (cap 20.0%)                                                              
+Crypto Heavy       HIGH      Single-asset concentration     BTC is 35.1% of the portfolio                                                            
+Crypto Heavy       MEDIUM    Correlation regime shift       BTC, ETH, SOL: 60d correlation to the benchmark is up to 0.34 above its full-window level
+Crypto Heavy       MEDIUM    Low effective diversification  Effective number of holdings is 3.95 (min 4.5)                                           
+Crypto Heavy       MEDIUM    Missing asset class            Bond has a 5.0% target but 0% held                                                       
+Crypto Heavy       MEDIUM    Missing asset class            Commodity has a 5.0% target but 0% held                                                  
+Crypto Heavy       MEDIUM    Risk concentration             BTC drives 41.7% of portfolio variance on only 35.1% of capital                          
+Tech Concentrated  HIGH      Single-asset concentration     NVDA is 35.0% of the portfolio                                                           
+Tech Concentrated  MEDIUM    Low effective diversification  Effective number of holdings is 3.75 (min 4.5)                                           
+Tech Concentrated  MEDIUM    Missing asset class            Bond has a 10.0% target but 0% held                                                      
+Tech Concentrated  MEDIUM    Missing asset class            Commodity has a 5.0% target but 0% held                                                  
+Tech Concentrated  MEDIUM    Missing asset class            Crypto has a 10.0% target but 0% held                                                    
+Tech Concentrated  MEDIUM    Risk concentration             NVDA drives 52.0% of portfolio variance on only 35.0% of capital                         
+Tech Concentrated  MEDIUM    Sector concentration           Technology is 85.0% of the portfolio (cap 50.0%)                                         
+Tech Concentrated  LOW       Thin cash buffer               Cash is 2.0% (floor 4.0%)                                                                
+
+=== 8. RISK MANDATE: LIMITS AT WARN OR BREACH ===
+portfolio            metric        actual  limit   util  status
+-------------------  ------------  ------  ------  ----  ------
+Conservative Income  Max drawdown  0.077   0.090   86%   WARN  
+Balanced Core        Max drawdown  0.137   0.150   91%   WARN  
+Balanced Core        Volatility    0.127   0.150   85%   WARN  
+Growth Tilt          Risk score    39.800  45.000  88%   WARN  
+Growth Tilt          Volatility    0.194   0.220   88%   WARN  
+Growth Tilt          VaR 95% (1d)  0.021   0.025   84%   WARN  
+Growth Tilt          Max drawdown  0.167   0.200   84%   WARN  
+Crypto Heavy         Risk score    74.200  55.000  135%  BREACH
+Crypto Heavy         Volatility    0.515   0.400   129%  BREACH
+Crypto Heavy         Max drawdown  0.443   0.350   127%  BREACH
+Crypto Heavy         VaR 95% (1d)  0.054   0.045   120%  BREACH
+Tech Concentrated    Risk score    41.700  35.000  119%  BREACH
+Tech Concentrated    Max drawdown  0.175   0.180   97%   WARN  
+Tech Concentrated    Volatility    0.187   0.200   93%   WARN  
+Tech Concentrated    VaR 95% (1d)  0.020   0.022   91%   WARN  
+
+=== 9. STRESS TESTS: portfolio P&L under each scenario ===
+Shocks are instantaneous price moves; edit scenarios / scenario_shocks to add your own.
+portfolio            Equity crash  Crypto winter  Tech sell-off  Rate shock  Inflation spike  Risk-on rally
+-------------------  ------------  -------------  -------------  ----------  ---------------  -------------
+Conservative Income  -13.0%        -4.2%          -6.5%          -7.7%       -5.8%            +7.2%        
+Balanced Core        -23.4%        -10.8%         -14.1%         -11.5%      -8.3%            +13.6%       
+Growth Tilt          -32.1%        -14.6%         -23.6%         -15.6%      -12.8%           +18.3%       
+Crypto Heavy         -43.5%        -53.6%         -21.0%         -14.8%      -17.4%           +33.0%       
+Tech Concentrated    -29.4%        -4.9%          -26.5%         -16.6%      -11.8%           +14.7%       
+
+=== 10. PERFORMANCE ATTRIBUTION: best and worst contributor (last quarter) ===
+portfolio            ticker  asset_ret  pnl      contrib
+-------------------  ------  ---------  -------  -------
+Conservative Income  MSFT    +3.4%      +225     +0.22% 
+Conservative Income  XOM     -15.8%     -1,313   -1.27% 
+Balanced Core        NVDA    +7.3%      +539     +0.51% 
+Balanced Core        BTC     -24.1%     -2,541   -2.40% 
+Growth Tilt          NVDA    +7.3%      +1,625   +1.55% 
+Growth Tilt          BTC     -24.1%     -3,178   -3.03% 
+Crypto Heavy         NVDA    +7.3%      +673     +0.52% 
+Crypto Heavy         BTC     -24.1%     -11,124  -8.63% 
+Tech Concentrated    NVDA    +7.3%      +2,375   +2.41% 
+Tech Concentrated    AAPL    -3.0%      -778     -0.79% 
+
+=== 11. DIVERSIFIER IDEAS (lowest correlation to the portfolio, not yet held) ===
+portfolio          ticker  class      corr   vol  
+-----------------  ------  ---------  -----  -----
+Growth Tilt        AGG     Bond       -0.16  5.3% 
+Growth Tilt        GLD     Commodity  0.16   15.2%
+Crypto Heavy       AGG     Bond       -0.10  5.3% 
+Crypto Heavy       GLD     Commodity  0.06   15.2%
+Tech Concentrated  AGG     Bond       -0.13  5.3% 
+Tech Concentrated  GLD     Commodity  0.19   15.2%
+
+=== 12a. REBALANCING PLAN: class level (+ buy / - sell) ===
+Trigger: any class more than the drift band from target rebalances the whole portfolio.
+portfolio          class      actual  target  action  usd    
+-----------------  ---------  ------  ------  ------  -------
+Growth Tilt        Cash       3.0%    5.0%    BUY     +2,008 
+Growth Tilt        Bond       0.0%    5.0%    BUY     +5,008 
+Growth Tilt        Stock      82.0%   70.0%   SELL    -12,048
+Growth Tilt        Crypto     15.0%   20.0%   BUY     +5,032 
+Crypto Heavy       Cash       5.0%    10.0%   BUY     +4,974 
+Crypto Heavy       Bond       0.0%    5.0%    BUY     +4,987 
+Crypto Heavy       Stock      19.8%   25.0%   BUY     +5,199 
+Crypto Heavy       Commodity  0.0%    5.0%    BUY     +4,987 
+Crypto Heavy       Crypto     75.2%   55.0%   SELL    -20,147
+Tech Concentrated  Cash       2.0%    5.0%    BUY     +3,003 
+Tech Concentrated  Bond       0.0%    10.0%   BUY     +10,007
+Tech Concentrated  Stock      98.0%   70.0%   SELL    -28,020
+Tech Concentrated  Commodity  0.0%    5.0%    BUY     +5,003 
+Tech Concentrated  Crypto     0.0%    10.0%   BUY     +10,007
+
+=== 12b. REBALANCING PLAN: asset level ===
+portfolio          ticker  action  usd      units       note                                                           
+-----------------  ------  ------  -------  ----------  ---------------------------------------------------------------
+Growth Tilt        NVDA    SELL    -3,516   -24.783     pro-rata across existing holdings                              
+Growth Tilt        MSFT    SELL    -2,948   -6.012      pro-rata across existing holdings                              
+Growth Tilt        AAPL    SELL    -2,943   -15.544     pro-rata across existing holdings                              
+Growth Tilt        JPM     SELL    -1,467   -7.919      pro-rata across existing holdings                              
+Growth Tilt        JNJ     SELL    -1,174   -7.186      pro-rata across existing holdings                              
+Growth Tilt        SOL     BUY     +336     +3.390      pro-rata across existing holdings                              
+Growth Tilt        ETH     BUY     +1,342   +0.595      pro-rata across existing holdings                              
+Growth Tilt        USD     BUY     +2,008   +2,007.700  pro-rata across existing holdings                              
+Growth Tilt        BTC     BUY     +3,355   +0.039      pro-rata across existing holdings                              
+Growth Tilt        AGG     BUY     +5,008   +56.539     new position: lowest correlation to the portfolio in this class
+Crypto Heavy       BTC     SELL    -9,402   -0.109      pro-rata across existing holdings                              
+Crypto Heavy       ETH     SELL    -6,715   -2.977      pro-rata across existing holdings                              
+Crypto Heavy       SOL     SELL    -4,029   -40.707     pro-rata across existing holdings                              
+Crypto Heavy       MSFT    BUY     +2,583   +5.269      pro-rata across existing holdings                              
+Crypto Heavy       NVDA    BUY     +2,616   +18.441     pro-rata across existing holdings                              
+Crypto Heavy       USD     BUY     +4,974   +4,973.876  pro-rata across existing holdings                              
+Crypto Heavy       AGG     BUY     +4,987   +56.305     new position: lowest correlation to the portfolio in this class
+Crypto Heavy       GLD     BUY     +4,987   +14.615     new position: lowest correlation to the portfolio in this class
+Tech Concentrated  NVDA    SELL    -10,012  -70.574     pro-rata across existing holdings                              
+Tech Concentrated  MSFT    SELL    -7,144   -14.572     pro-rata across existing holdings                              
+Tech Concentrated  AAPL    SELL    -7,141   -37.716     pro-rata across existing holdings                              
+Tech Concentrated  JPM     SELL    -2,277   -12.286     pro-rata across existing holdings                              
+Tech Concentrated  JNJ     SELL    -1,447   -8.857      pro-rata across existing holdings                              
+Tech Concentrated  USD     BUY     +3,003   +3,003.358  pro-rata across existing holdings                              
+Tech Concentrated  GLD     BUY     +5,003   +14.663     new position: lowest correlation to the portfolio in this class
+Tech Concentrated  AGG     BUY     +10,007  +112.980    new position: lowest correlation to the portfolio in this class
+Tech Concentrated  BTC     BUY     +10,007  +0.116      new position: lowest correlation to the portfolio in this class
+
+=== 13. RISK-PARITY BENCHMARK (inverse-volatility weights, same cash) ===
+portfolio            current_vol  riskparity_vol  vol_reduction
+-------------------  -----------  --------------  -------------
+Conservative Income  5.8%         5.5%            0.3%         
+Balanced Core        12.7%        7.8%            4.9%         
+Growth Tilt          19.4%        16.9%           2.5%         
+Crypto Heavy         51.5%        27.8%           23.6%        
+Tech Concentrated    18.7%        13.5%           5.1%         
+
+=== 14a. RISK-SCORE TREND (latest snapshot vs previous) ===
+portfolio            as_of       score  band      change
+-------------------  ----------  -----  --------  ------
+Crypto Heavy         2026-12-04  74.2   EXTREME   +0.5  
+Tech Concentrated    2026-12-04  41.7   HIGH      +0.8  
+Growth Tilt          2026-12-04  39.8   MODERATE  +1.1  
+Balanced Core        2026-12-04  24.6   MODERATE  +0.6  
+Conservative Income  2026-12-04  13.0   LOW       +0.0  
+
+=== 14b. ALERTS ===
+date        portfolio     type          severity  message                                               
+----------  ------------  ------------  --------  ------------------------------------------------------
+2026-06-05  Crypto Heavy  EXTREME_RISK  HIGH      Risk score 75.0 is above the extreme threshold of 60.0
+
+=== 15. DATA QUALITY ===
+No rows = all checks passed.
+(none)
+
+==============================================================================
+ADVANCED ANALYTICS (Python: what-if simulation, Monte Carlo, optimiser)
+==============================================================================
+
+--- What-if: rebalance 'Growth Tilt' to target (simulated on a copy of the database) ---
+metric                        before       after
+Risk score                    39.800      39.300
+Risk band                   MODERATE    MODERATE
+Volatility (ann.)              0.194       0.200
+VaR 95% (1d)                   0.021       0.021
+CVaR 95% (1d)                  0.027       0.028
+Max drawdown                  -0.167      -0.186
+Beta vs benchmark              0.998       0.952
+Effective # holdings           5.677       6.660
+Diversification flags              4           3
+Limit breaches                     0           0
+
+--- What-if: rebalance 'Crypto Heavy' to target (simulated on a copy of the database) ---
+metric                        before       after
+Risk score                    74.200      67.400
+Risk band                    EXTREME     EXTREME
+Volatility (ann.)              0.515       0.384
+VaR 95% (1d)                   0.054       0.044
+CVaR 95% (1d)                  0.073       0.057
+Max drawdown                  -0.443      -0.367
+Beta vs benchmark              1.337       1.100
+Effective # holdings           3.954       5.479
+Diversification flags              7           3
+Limit breaches                     4           2
+
+--- What-if: rebalance 'Tech Concentrated' to target (simulated on a copy of the database) ---
+metric                        before       after
+Risk score                    41.700      32.600
+Risk band                       HIGH    MODERATE
+Volatility (ann.)              0.187       0.161
+VaR 95% (1d)                   0.020       0.017
+CVaR 95% (1d)                  0.023       0.022
+Max drawdown                  -0.175      -0.130
+Beta vs benchmark              0.992       0.846
+Effective # holdings           3.747       5.888
+Diversification flags              8           2
+Limit breaches                     1           0
+
+--- Monte Carlo: 1-year P&L distribution (20,000 paths) ---
+portfolio                    p5   median      p95   ES(5%)  P(loss>10%)  P(loss>20%)
+Conservative Income       -5.9%     2.6%    14.0%    -7.8%           1%           0%
+Balanced Core            -15.3%     1.6%    28.5%   -18.6%          14%           1%
+Growth Tilt              -24.8%     1.5%    42.2%   -29.8%          26%          10%
+Crypto Heavy             -55.7%   -12.0%   114.0%   -61.3%          52%          42%
+Tech Concentrated        -24.1%     1.9%    39.3%   -29.4%          25%           9%
+(equal expected return for all non-cash assets = risk-free rate; shows risk shape, not a forecast)
+
+--- Minimum-variance optimiser (classes within target +/-10 pts, assets <= 30%) ---
+portfolio              current vol  min-var vol   top suggested weights
+Conservative Income           5.8%         3.7%   USD 35%, AGG 30%, JNJ 17%, XOM 6%
+Balanced Core                12.7%         6.0%   JNJ 29%, AGG 22%, USD 20%, XOM 9%
+Growth Tilt                  19.4%        10.2%   JNJ 30%, AGG 15%, USD 15%, XOM 13%
+Crypto Heavy                 51.5%        29.4%   BTC 30%, USD 20%, AGG 15%, ETH 15%
+Tech Concentrated            18.7%         6.6%   JNJ 30%, AGG 20%, USD 15%, XOM 11%
